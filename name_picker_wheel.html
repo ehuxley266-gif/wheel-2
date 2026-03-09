@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Name Picker Wheel</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: #f4f6fb;
+}
+h1 {
+  margin-top: 20px;
+}
+#wheel {
+  margin: 20px auto;
+  display: block;
+}
+button {
+  padding: 12px 24px;
+  font-size: 18px;
+  border: none;
+  border-radius: 8px;
+  background: #4a6cf7;
+  color: white;
+  cursor: pointer;
+}
+button:hover {
+  background: #3b57cc;
+}
+#result {
+  margin-top: 20px;
+  font-size: 24px;
+  font-weight: bold;
+}
+.pointer {
+  width: 0;
+  height: 0;
+  border-left: 20px solid transparent;
+  border-right: 20px solid transparent;
+  border-bottom: 30px solid #333;
+  margin: auto;
+}
+</style>
+</head>
+<body>
+
+<h1>Name Picker Wheel 🎡</h1>
+<div class="pointer"></div>
+<canvas id="wheel" width="500" height="500"></canvas>
+<br>
+<button onclick="spin()">Spin the Wheel</button>
+<div id="result"></div>
+
+<script>
+const names = ["Mersen", "Toby", "Oscar", "Leonardo", "Matthew L", "Josh", "Florence", "Talia", "Isabelle", "Robin", "Violet", "Edward", "Ben", "Ethan", "Jamie", "Jack", "Matthew V", "Mason", "Charlie", "Ollie", "Will", "Callum", "Alfie", "Daisy"];
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const radius = canvas.width/2;
+let angle = 0;
+let spinning = false;
+
+function drawWheel() {
+  const slice = 2*Math.PI / names.length;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  for(let i=0;i<names.length;i++) {
+    const start = i*slice + angle;
+    const end = start + slice;
+
+    ctx.beginPath();
+    ctx.moveTo(radius,radius);
+    ctx.arc(radius,radius,radius,start,end);
+    ctx.closePath();
+
+    ctx.fillStyle = `hsl(${i*360/names.length},70%,60%)`;
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(radius,radius);
+    ctx.rotate(start + slice/2);
+    ctx.textAlign="right";
+    ctx.fillStyle="#000";
+    ctx.font="16px Arial";
+    ctx.fillText(names[i], radius-10,5);
+    ctx.restore();
+  }
+}
+
+function spin() {
+  if(spinning) return;
+  spinning = true;
+
+  let spinAngle = Math.random()*2000 + 2000;
+  let duration = 4000;
+  let start = null;
+
+  function animate(timestamp) {
+    if(!start) start = timestamp;
+    let progress = timestamp - start;
+
+    let ease = 1 - Math.pow(1 - progress/duration, 3);
+    angle = (spinAngle * ease) * Math.PI/180;
+
+    drawWheel();
+
+    if(progress < duration) {
+      requestAnimationFrame(animate);
+    } else {
+      spinning = false;
+      pickWinner();
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function pickWinner() {
+  const slice = 2*Math.PI / names.length;
+  let normalized = (2*Math.PI - (angle % (2*Math.PI))) % (2*Math.PI);
+  let index = Math.floor(normalized / slice);
+  document.getElementById("result").innerText = "Selected: " + names[index];
+}
+
+drawWheel();
+</script>
+
+</body>
+</html>
